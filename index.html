@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>LOG & CARICHI — Pietro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0d0d0f; color: #e8e8ec; font-family: system-ui, -apple-system, sans-serif; }
+  #root { min-height: 100vh; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+
+const POOL = {
+push: [
+{ id:"px1",  name:"Panca Piana Bilanciere (Smith)",    meta:"3-4x6-8 CED",  defaultKg:"47", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/smith-machine-bench-press.gif",        yt:"https://www.youtube.com/results?search_query=smith+machine+bench+press" },
+{ id:"px2",  name:"Distensioni Panca Piana Manubri",   meta:"3x8-10 CED",   defaultKg:"24", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/11/dumbbell-bench-press.gif",              yt:"https://www.youtube.com/results?search_query=dumbbell+bench+press" },
+{ id:"px3",  name:"Apertura Petto Panca Piana (Fly)",  meta:"3x6-8",        defaultKg:"24", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/11/dumbbell-chest-fly.gif",               yt:"https://www.youtube.com/results?search_query=dumbbell+chest+fly" },
+{ id:"px4",  name:"Croci ai Cavi",                     meta:"4x12-15 Drop", defaultKg:"20", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/cable-chest-fly.gif",                  yt:"https://www.youtube.com/results?search_query=cable+crossover+chest" },
+{ id:"px5",  name:"Dip alle Parallele",                meta:"3xMAX Zavorra",defaultKg:"10", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/chest-dip.gif",                        yt:"https://www.youtube.com/results?search_query=parallel+bar+dips" },
+{ id:"px6",  name:"Chest Press alla Macchina",         meta:"3x10-12 CED",  defaultKg:"60", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/machine-chest-press.gif",              yt:"https://www.youtube.com/results?search_query=machine+chest+press+tutorial" },
+{ id:"px7",  name:"Croci Cavi da Basso (low-to-high)", meta:"3x12-15",      defaultKg:"10", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/low-cable-fly.gif",                    yt:"https://www.youtube.com/results?search_query=low+to+high+cable+fly+upper+chest" },
+{ id:"px8",  name:"Croci Cavi da Alto (high-to-low)",  meta:"3x12-15",      defaultKg:"12", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/cable-chest-fly.gif",                  yt:"https://www.youtube.com/results?search_query=high+to+low+cable+fly+lower+chest" },
+{ id:"px9",  name:"Panca Presa Stretta (Close Grip)",  meta:"4x8-10",       defaultKg:"40", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/close-grip-bench-press.gif",            yt:"https://www.youtube.com/results?search_query=close+grip+bench+press+tricep" },
+{ id:"px10", name:"Panca Inclinata Smith",             meta:"3x6-8 Neg.",   defaultKg:"45", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/smith-machine-incline-bench-press.gif", yt:"https://www.youtube.com/results?search_query=incline+smith+bench+press" },
+{ id:"px11", name:"Distensioni Manubri Inclinata",     meta:"3x8-10",       defaultKg:"24", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/11/incline-dumbbell-press.gif",            yt:"https://www.youtube.com/results?search_query=incline+dumbbell+press" },
+{ id:"px12", name:"Apertura Petto Panca Inclinata",    meta:"3x8",          defaultKg:"18", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/11/incline-dumbbell-fly.gif",              yt:"https://www.youtube.com/results?search_query=incline+dumbbell+fly" },
+{ id:"px13", name:"Panca Decline Bilanciere",          meta:"3x8-10",       defaultKg:"40", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/decline-bench-press.gif",              yt:"https://www.youtube.com/results?search_query=decline+barbell+bench+press" },
+{ id:"px14", name:"Panca Decline Manubri",             meta:"3x10-12",      defaultKg:"22", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/11/decline-dumbbell-press.gif",            yt:"https://www.youtube.com/results?search_query=decline+dumbbell+press" },
+{ id:"px15", name:"Alzate Laterali a 90° (manubri)",   meta:"4xCED Drop",   defaultKg:"12", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/11/dumbbell-lateral-raise.gif",            yt:"https://www.youtube.com/results?search_query=dumbbell+lateral+raise+90" },
+{ id:"px16", name:"Above the Nipple (bilanciere)",     meta:"3-4xCED vel.", defaultKg:"22", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/upright-row.gif",                      yt:"https://www.youtube.com/results?search_query=barbell+upright+row+wide+grip" },
+{ id:"px17", name:"Distensione Sopra Testa Manubri",   meta:"4x6-8 CED",    defaultKg:"18", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/dumbbell-shoulder-press.gif",           yt:"https://www.youtube.com/results?search_query=dumbbell+overhead+shoulder+press" },
+{ id:"px18", name:"Cuban Press Manubri",               meta:"3xCED",        defaultKg:"10", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/cuban-press.gif",                       yt:"https://www.youtube.com/results?search_query=cuban+press+dumbbell" },
+{ id:"px19", name:"Alzate Frontali Manubrio (dx/sx)",  meta:"3xCED",        defaultKg:"12", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/front-raise.gif",                       yt:"https://www.youtube.com/results?search_query=dumbbell+front+raise" },
+{ id:"px20", name:"Arnold Press (manubri)",            meta:"4x10-12 CED",  defaultKg:"14", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/arnold-press.gif",                      yt:"https://www.youtube.com/results?search_query=arnold+press+dumbbell+tutorial" },
+{ id:"px21", name:"Press per Spalle alla Macchina",    meta:"3x10-12",      defaultKg:"40", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/machine-shoulder-press.gif",            yt:"https://www.youtube.com/results?search_query=machine+shoulder+press+tutorial" },
+{ id:"px22", name:"Alzate Laterali ai Cavi",           meta:"3x15 CED",     defaultKg:"8",  img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/cable-lateral-raise.gif",               yt:"https://www.youtube.com/results?search_query=cable+lateral+raise+shoulder" },
+{ id:"px23", name:"Rear Delt Fly Panca Inclinata",     meta:"3x12-15",      defaultKg:"10", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/incline-rear-delt-fly.gif",             yt:"https://www.youtube.com/results?search_query=incline+rear+delt+fly+dumbbell" },
+{ id:"px24", name:"Face Pull ai Cavi (Rear Delt)",     meta:"4x15 CED",     defaultKg:"25", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/face-pull.gif",                         yt:"https://www.youtube.com/results?search_query=cable+face+pull+rear+delt+tutorial" },
+{ id:"px25", name:"Push Down ai Cavi (corda)",         meta:"4x10-12 CED",  defaultKg:"40", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/rope-pushdown.gif",                     yt:"https://www.youtube.com/results?search_query=tricep+rope+pushdown" },
+{ id:"px26", name:"Push Down Barra Presa Inversa",     meta:"3xCED",        defaultKg:"43", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/11/reverse-grip-pushdown.gif",             yt:"https://www.youtube.com/results?search_query=reverse+grip+tricep+pushdown" },
+{ id:"px27", name:"French Press / Skull Crusher",      meta:"3x10-12 Drop", defaultKg:"25", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/11/skull-crusher.gif",                     yt:"https://www.youtube.com/results?search_query=skull+crusher+french+press" },
+{ id:"px28", name:"Estensioni Tricipite Panca (dx/sx)",meta:"3xCED",        defaultKg:"12", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/tricep-extension.gif",                  yt:"https://www.youtube.com/results?search_query=single+arm+tricep+extension" },
+{ id:"px29", name:"Kick Back ai Cavi",                 meta:"3x10 CED",     defaultKg:"14", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/cable-kickback.gif",                    yt:"https://www.youtube.com/results?search_query=cable+tricep+kickback" },
+{ id:"px30", name:"Estensioni Tricipite Sopra Testa",  meta:"3xCED",        defaultKg:"25", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/11/overhead-tricep-extension.gif",         yt:"https://www.youtube.com/results?search_query=overhead+tricep+extension+rope" },
+{ id:"px31", name:"JM Press (bilanciere)",             meta:"3x8-10",       defaultKg:"30", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/11/skull-crusher.gif",                     yt:"https://www.youtube.com/results?search_query=JM+press+tricep+barbell" },
+{ id:"px32", name:"Dip alla Macchina Assistita",       meta:"3x10-12 CED",  defaultKg:"50", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/machine-dip.gif",                       yt:"https://www.youtube.com/results?search_query=machine+assisted+dip+tricep" },
+{ id:"px33", name:"Tricipiti ai Cavi Presa Neutra",    meta:"3x12 CED",     defaultKg:"30", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/cable-tricep-extension.gif",            yt:"https://www.youtube.com/results?search_query=cable+tricep+extension+neutral+grip" },
+],
+pull: [
+{ id:"lx1",  name:"Rematore Seduto V-Bar ai Cavi",     meta:"4xCED",        defaultKg:"54", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/seated-cable-row.gif",                  yt:"https://www.youtube.com/results?search_query=seated+cable+row+v+bar" },
+{ id:"lx2",  name:"Trazioni alla Lat con V-Bar",       meta:"3xCED",        defaultKg:"69", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/lat-pulldown.gif",                      yt:"https://www.youtube.com/results?search_query=lat+pulldown+v+bar" },
+{ id:"lx3",  name:"Rematore Manubri Inclinato",        meta:"3x8 CED",      defaultKg:"24", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/11/incline-dumbbell-row.gif",              yt:"https://www.youtube.com/results?search_query=incline+dumbbell+row" },
+{ id:"lx4",  name:"Rematore Panca Inclinata Cavo",     meta:"3xCED",        defaultKg:"56", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/cable-row.gif",                         yt:"https://www.youtube.com/results?search_query=incline+bench+cable+row+wide" },
+{ id:"lx5",  name:"Rematore Presa Stretta Smith",      meta:"4xCED",        defaultKg:"45", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/smith-machine-row.gif",                 yt:"https://www.youtube.com/results?search_query=smith+machine+bent+over+row" },
+{ id:"lx6",  name:"Trazioni (sbarra) Larga+Stretta",   meta:"3xMAX",        defaultKg:"BW", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/pull-up.gif",                           yt:"https://www.youtube.com/results?search_query=pull+ups+form+tutorial" },
+{ id:"lx7",  name:"Pullover ai Cavi",                  meta:"3x8 CED",      defaultKg:"32", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/cable-pullover.gif",                    yt:"https://www.youtube.com/results?search_query=cable+pullover+lat" },
+{ id:"lx8",  name:"Scrollate Smith (trapezio)",        meta:"3x14-15",      defaultKg:"80", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/barbell-shrug.gif",                     yt:"https://www.youtube.com/results?search_query=smith+machine+shrugs" },
+{ id:"lx9",  name:"Rematore Bilanciere Presa Prona",   meta:"3xCED",        defaultKg:"40", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/barbell-row.gif",                       yt:"https://www.youtube.com/results?search_query=barbell+bent+over+row+overhand" },
+{ id:"lx10", name:"Rematore Manubrio dx/sx",           meta:"3xCED",        defaultKg:"26", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/dumbbell-row.gif",                      yt:"https://www.youtube.com/results?search_query=one+arm+dumbbell+row" },
+{ id:"lx11", name:"Lat Fly / Isolamento Dorsali",      meta:"3xCED Drop",   defaultKg:"15", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/straight-arm-pulldown.gif",             yt:"https://www.youtube.com/results?search_query=cable+straight+arm+pulldown" },
+{ id:"lx12", name:"Rematore Land Mine dx/sx",          meta:"4xCED",        defaultKg:"20", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/landmine-row.gif",                      yt:"https://www.youtube.com/results?search_query=landmine+row+tutorial" },
+{ id:"lx13", name:"Scrollate al Cavo Basso",           meta:"3x20",         defaultKg:"86", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/cable-shrug.gif",                       yt:"https://www.youtube.com/results?search_query=cable+low+pulley+shrugs" },
+{ id:"lx14", name:"Pendlay Row (bilanciere)",          meta:"4x5-6 esplos.",defaultKg:"50", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/barbell-row.gif",                       yt:"https://www.youtube.com/results?search_query=pendlay+row+tutorial+form" },
+{ id:"lx15", name:"Chin-Up Presa Neutra",              meta:"3xMAX",        defaultKg:"BW", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/chin-up.gif",                           yt:"https://www.youtube.com/results?search_query=chin+up+tutorial+bicep+back" },
+{ id:"lx16", name:"Lat Pulldown Presa Ampia",          meta:"3x10-12 CED",  defaultKg:"60", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/wide-grip-lat-pulldown.gif",            yt:"https://www.youtube.com/results?search_query=wide+grip+lat+pulldown+tutorial" },
+{ id:"lx17", name:"Lat Pulldown Presa Inversa",        meta:"3x10-12 CED",  defaultKg:"55", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/reverse-grip-lat-pulldown.gif",         yt:"https://www.youtube.com/results?search_query=reverse+grip+lat+pulldown+tutorial" },
+{ id:"lx18", name:"Rematore Chest-Supported (macch.)", meta:"3x10-12",      defaultKg:"70", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/machine-row.gif",                       yt:"https://www.youtube.com/results?search_query=chest+supported+row+machine+tutorial" },
+{ id:"lx19", name:"Good Morning (bilanciere)",         meta:"3x10",         defaultKg:"30", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/good-morning.gif",                      yt:"https://www.youtube.com/results?search_query=good+morning+barbell+back+tutorial" },
+{ id:"lx20", name:"Pulley Alto Braccia Tese",          meta:"3x12-15",      defaultKg:"25", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/straight-arm-pulldown.gif",             yt:"https://www.youtube.com/results?search_query=straight+arm+cable+pulldown+lat" },
+{ id:"lx21", name:"Curl con Manubri",                  meta:"4x8 CED",      defaultKg:"14", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/dumbbell-curl.gif",                     yt:"https://www.youtube.com/results?search_query=dumbbell+bicep+curl" },
+{ id:"lx22", name:"Curl Martello",                     meta:"3x8 CED",      defaultKg:"12", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/hammer-curl.gif",                       yt:"https://www.youtube.com/results?search_query=hammer+curl+tutorial" },
+{ id:"lx23", name:"Curl con Bilanciere EZ",            meta:"4xCED",        defaultKg:"20", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/ez-bar-curl.gif",                       yt:"https://www.youtube.com/results?search_query=ez+bar+bicep+curl" },
+{ id:"lx24", name:"Curl Panca Inclinata (+rotazione)", meta:"3xCED",        defaultKg:"10", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/incline-dumbbell-curl.gif",             yt:"https://www.youtube.com/results?search_query=incline+dumbbell+curl+supination" },
+{ id:"lx25", name:"Curl del Cameriere (manubrio)",     meta:"4xCED",        defaultKg:"20", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/concentration-curl.gif",                yt:"https://www.youtube.com/results?search_query=waiter+curl+dumbbell" },
+{ id:"lx26", name:"Zotman Curl",                       meta:"3x6 Drop",     defaultKg:"9",  img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/zottman-curl.gif",                      yt:"https://www.youtube.com/results?search_query=zottman+curl+tutorial" },
+{ id:"lx27", name:"Curl ai Cavi Incrociati",           meta:"3xCED",        defaultKg:"16", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/cable-curl.gif",                        yt:"https://www.youtube.com/results?search_query=cable+crossover+bicep+curl" },
+{ id:"lx28", name:"Spider Curl Bilanciere",            meta:"3xCED Drop",   defaultKg:"14", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/spider-curl.gif",                       yt:"https://www.youtube.com/results?search_query=spider+curl+barbell" },
+{ id:"lx29", name:"Curl Presa Inversa",                meta:"3x10",         defaultKg:"10", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/reverse-curl.gif",                      yt:"https://www.youtube.com/results?search_query=reverse+grip+barbell+curl" },
+{ id:"lx30", name:"Curl dei Polsi con Bilanciere",     meta:"3x20+",        defaultKg:"50", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/wrist-curl.gif",                        yt:"https://www.youtube.com/results?search_query=wrist+curl+barbell+forearm" },
+{ id:"lx31", name:"Curl al Preacher EZ Bar",           meta:"3x10-12",      defaultKg:"15", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/preacher-curl.gif",                     yt:"https://www.youtube.com/results?search_query=preacher+curl+ez+bar+tutorial" },
+{ id:"lx32", name:"Curl a Concentrazione (manubrio)",  meta:"3x12",         defaultKg:"12", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/concentration-curl.gif",                yt:"https://www.youtube.com/results?search_query=concentration+curl+dumbbell+tutorial" },
+{ id:"lx33", name:"Drag Curl (bilanciere)",            meta:"3x10-12",      defaultKg:"20", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/drag-curl.gif",                         yt:"https://www.youtube.com/results?search_query=drag+curl+barbell+tutorial" },
+{ id:"lx34", name:"Curl 21 (bilanciere EZ)",           meta:"3x21 reps",    defaultKg:"12", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/dumbbell-curl.gif",                     yt:"https://www.youtube.com/results?search_query=21s+bicep+curl+barbell+tutorial" },
+{ id:"lx35", name:"Curl su Panca Inclinata Martello",  meta:"4xCED",        defaultKg:"10", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/incline-dumbbell-curl.gif",             yt:"https://www.youtube.com/results?search_query=incline+hammer+curl+tutorial" },
+],
+legs: [
+{ id:"gx1",  name:"Pressa Orizzontale",                meta:"4x10 CED",     defaultKg:"123",img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/horizontal-leg-press.gif",             yt:"https://www.youtube.com/results?search_query=horizontal+leg+press" },
+{ id:"gx2",  name:"Pressa Inclinata",                  meta:"4x10",         defaultKg:"120",img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/leg-press.gif",                        yt:"https://www.youtube.com/results?search_query=incline+leg+press" },
+{ id:"gx3",  name:"Hack Squat",                        meta:"3xCED",        defaultKg:"110",img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/hack-squat.gif",                       yt:"https://www.youtube.com/results?search_query=hack+squat+machine" },
+{ id:"gx4",  name:"Goblet Squat",                      meta:"3x10",         defaultKg:"36", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/goblet-squat.gif",                     yt:"https://www.youtube.com/results?search_query=goblet+squat+kettlebell" },
+{ id:"gx5",  name:"Squat Culo su Cubo (Smith)",        meta:"3x8",          defaultKg:"45", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/box-squat.gif",                        yt:"https://www.youtube.com/results?search_query=box+squat+smith+machine" },
+{ id:"gx6",  name:"Leg Extension",                     meta:"3xCED Drop",   defaultKg:"102",img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/leg-extension.gif",                    yt:"https://www.youtube.com/results?search_query=leg+extension+machine" },
+{ id:"gx7",  name:"Bulgarian Split Squat",             meta:"3x8 px lato",  defaultKg:"20", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/bulgarian-split-squat.gif",            yt:"https://www.youtube.com/results?search_query=bulgarian+split+squat+tutorial" },
+{ id:"gx8",  name:"Affondi Camminati (manubri)",       meta:"3x10 px lato", defaultKg:"16", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/walking-lunge.gif",                    yt:"https://www.youtube.com/results?search_query=walking+lunge+dumbbell+tutorial" },
+{ id:"gx9",  name:"Step-Up su Panca (manubri)",        meta:"3x10 px lato", defaultKg:"14", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/step-up.gif",                          yt:"https://www.youtube.com/results?search_query=dumbbell+step+up+bench+tutorial" },
+{ id:"gx10", name:"Squat Sumo (bilanciere)",           meta:"3x8-10",       defaultKg:"60", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/sumo-squat.gif",                       yt:"https://www.youtube.com/results?search_query=sumo+squat+barbell+tutorial" },
+{ id:"gx11", name:"Pressa a una Gamba",                meta:"3x10 px lato", defaultKg:"40", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/single-leg-press.gif",                 yt:"https://www.youtube.com/results?search_query=single+leg+press+machine+tutorial" },
+{ id:"gx12", name:"Abductor Machine (abduttori)",      meta:"3x15-20",      defaultKg:"50", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/hip-abduction.gif",                    yt:"https://www.youtube.com/results?search_query=hip+abduction+machine+tutorial" },
+{ id:"gx13", name:"Adductor Machine (adduttori)",      meta:"3x15-20",      defaultKg:"50", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/hip-adduction.gif",                    yt:"https://www.youtube.com/results?search_query=hip+adduction+machine+tutorial" },
+{ id:"gx14", name:"Stacchi (Deadlift)",                meta:"3xCED",        defaultKg:"80", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/deadlift.gif",                         yt:"https://www.youtube.com/results?search_query=conventional+deadlift+tutorial" },
+{ id:"gx15", name:"Romanian Deadlift (RDL)",           meta:"3x10-12",      defaultKg:"60", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/romanian-deadlift.gif",                yt:"https://www.youtube.com/results?search_query=romanian+deadlift+tutorial+hamstring" },
+{ id:"gx16", name:"Curl Gambe da Sdraiato",            meta:"3xCED",        defaultKg:"47", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/lying-leg-curl.gif",                   yt:"https://www.youtube.com/results?search_query=lying+leg+curl+machine" },
+{ id:"gx17", name:"Curl Gambe da Seduto",              meta:"3x12 CED",     defaultKg:"40", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/seated-leg-curl.gif",                  yt:"https://www.youtube.com/results?search_query=seated+leg+curl+machine+tutorial" },
+{ id:"gx18", name:"Hip Thrust con Bilanciere",         meta:"4x10-12",      defaultKg:"60", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/barbell-hip-thrust.gif",               yt:"https://www.youtube.com/results?search_query=barbell+hip+thrust+glutes+tutorial" },
+{ id:"gx19", name:"RDL a una Gamba (manubrio)",        meta:"3x8 px lato",  defaultKg:"16", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/single-leg-rdl.gif",                   yt:"https://www.youtube.com/results?search_query=single+leg+romanian+deadlift" },
+{ id:"gx20", name:"Glute Kickback al Cavo",            meta:"3x15 CED",     defaultKg:"20", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/cable-glute-kickback.gif",             yt:"https://www.youtube.com/results?search_query=cable+glute+kickback+tutorial" },
+{ id:"gx21", name:"Calf Raise in Piedi (macchina)",    meta:"4x15-20",      defaultKg:"80", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/calf-raise.gif",                       yt:"https://www.youtube.com/results?search_query=standing+calf+raise+machine+tutorial" },
+{ id:"gx22", name:"Calf Raise Seduto",                 meta:"4x15-20",      defaultKg:"40", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/seated-calf-raise.gif",                yt:"https://www.youtube.com/results?search_query=seated+calf+raise+machine+tutorial" },
+{ id:"gx23", name:"Face Pull Cavo Alto (corda)",       meta:"3xCED",        defaultKg:"30", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/face-pull.gif",                        yt:"https://www.youtube.com/results?search_query=cable+face+pull+rear+delt" },
+{ id:"gx24", name:"Alzate a T Sopra la Testa",         meta:"3xCED",        defaultKg:"8",  img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/lateral-raise.gif",                    yt:"https://www.youtube.com/results?search_query=incline+T+raise+shoulder" },
+{ id:"gx25", name:"Military Press",                    meta:"4xCED",        defaultKg:"10", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/military-press.gif",                   yt:"https://www.youtube.com/results?search_query=strict+military+press" },
+{ id:"gx26", name:"Alzate Laterali Manubri in Piedi",  meta:"4xCED Drop",   defaultKg:"10", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/lateral-raise.gif",                    yt:"https://www.youtube.com/results?search_query=dumbbell+lateral+raise" },
+{ id:"gx27", name:"Above the Nipple (bilanciere)",     meta:"3xCED veloci", defaultKg:"22", img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/04/upright-row.gif",                      yt:"https://www.youtube.com/results?search_query=barbell+upright+row+wide+grip" },
+],
+};
+
+const DEFAULT_SEL = {
+  push: ["px1","px2","px4","px25","px27","px15","px17"],
+  pull: ["lx1","lx2","lx3","lx6","lx7","lx21","lx22","lx23"],
+  legs: ["gx1","gx2","gx6","gx16","gx14","gx23","gx25"],
+};
+
+const DAYS = [
+  { id:"push",  label:"Push",           color:"#c8f135", badge:"Petto · Spalle · Tricipiti" },
+  { id:"pull",  label:"Pull",           color:"#35f1c8", badge:"Schiena · Bicipiti" },
+  { id:"legs",  label:"Gambe & Spalle", color:"#f1c835", badge:"Lower Body · Deltoidi" },
+  { id:"photos",label:"📸 Progress",    color:"#f135c8", badge:"Comparazione Foto" },
+  { id:"hist",  label:"📋 Storico",     color:"#a78bfa", badge:"" },
+];
+
+const SK = "wk_v6";
+function ld(k,d){ try{const r=localStorage.getItem(k);return r?JSON.parse(r):d;}catch{return d;} }
+function sv(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch{} }
+
+function useTimer() {
+  const [startMs, setStartMs] = useState(() => ld(SK+"_tstart", null));
+  const [display, setDisplay] = useState("00:00");
+  const rafRef = useRef(null);
+
+  useEffect(() => {
+    if (!startMs) { setDisplay("00:00"); return; }
+    function tick() {
+      const s = Math.floor((Date.now() - startMs) / 1000);
+      const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
+      setDisplay(h>0?`${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`);
+      rafRef.current = requestAnimationFrame(tick);
+    }
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, [startMs]);
+
+  function start() { const now=Date.now(); setStartMs(now); sv(SK+"_tstart",now); }
+  function stop() {
+    const elapsed = startMs ? Math.floor((Date.now()-startMs)/1000) : 0;
+    const startDate = startMs ? new Date(startMs) : new Date();
+    const endDate = new Date();
+    setStartMs(null); sv(SK+"_tstart",null);
+    const fmt=(s)=>{const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;return h>0?`${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;};
+    return { duration:fmt(elapsed), startTs:startDate.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}), endTs:endDate.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}) };
+  }
+  function reset() { setStartMs(null); sv(SK+"_tstart",null); }
+  return { running:!!startMs, display, start, stop, reset };
+}
+
+// ── PHOTO PROGRESS VIEW ──────────────────────────────────────────────
+function PhotoProgressView({ color }) {
+  const [photo1, setPhoto1] = useState(null);
+  const [photo2, setPhoto2] = useState(null);
+  const [photo1Date, setPhoto1Date] = useState("");
+  const [photo2Date, setPhoto2Date] = useState("");
+  const [context, setContext] = useState("");
+  const [analysisMode, setAnalysisMode] = useState("generic"); // "generic" | "contextual"
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [converting, setConverting] = useState(false);
+  const [error, setError] = useState(null);
+  const [photoHistory, setPhotoHistory] = useState(() => ld(SK+"_photos", []));
+
+  // Load heic2any dynamically if not already loaded
+  const loadHeic2any = () => new Promise((res) => {
+    if (window.heic2any) { res(window.heic2any); return; }
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js";
+    s.onload = () => res(window.heic2any);
+    s.onerror = () => res(null);
+    document.head.appendChild(s);
+  });
+
+  const blobToBase64 = (blob) => new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result.split(",")[1]);
+    r.onerror = rej;
+    r.readAsDataURL(blob);
+  });
+
+  const canvasConvert = (file) => new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      canvas.getContext("2d").drawImage(img, 0, 0);
+      URL.revokeObjectURL(url);
+      res(canvas.toDataURL("image/jpeg", 0.92).split(",")[1]);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(); };
+    img.src = url;
+  });
+
+  const handleFile = async (e, setter) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setError(null);
+    setConverting(true);
+    try {
+      const isHeic = file.type === "image/heic" || file.type === "image/heif"
+        || file.name.toLowerCase().endsWith(".heic") || file.name.toLowerCase().endsWith(".heif");
+
+      let jpegBlob = file;
+
+      if (isHeic) {
+        const heic2any = await loadHeic2any();
+        if (heic2any) {
+          jpegBlob = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.92 });
+          if (Array.isArray(jpegBlob)) jpegBlob = jpegBlob[0];
+        }
+      }
+
+      const previewUrl = URL.createObjectURL(jpegBlob);
+      let b64;
+      try {
+        b64 = await canvasConvert(jpegBlob);
+      } catch {
+        b64 = await blobToBase64(jpegBlob);
+      }
+      setter({ b64, url: previewUrl, name: file.name });
+    } catch(err) {
+      setError("Errore nel caricamento: " + (err?.message || "formato non supportato. Prova a inviare la foto via AirDrop come JPEG."));
+    } finally {
+      setConverting(false);
+    }
+  };
+
+  const analyze = async () => {
+    if (!photo1 || !photo2) return;
+    setLoading(true);
+    setError(null);
+    setResult(null);
+
+    try {
+      const systemPrompt = analysisMode === "contextual"
+        ? `Sei un coach fitness esperto. Analizza due foto corporee confrontandole in dettaglio per valutare i progressi muscolari. Rispondi SEMPRE in italiano. Struttura la risposta con queste sezioni usando emoji come intestazioni:
+💪 MASSA MUSCOLARE - variazioni di volume per ogni gruppo muscolare visibile
+🔥 DEFINIZIONE - cambiamenti nel body fat e nella separazione muscolare  
+📈 PROGRESSI NETTI - cosa è migliorato oggettivamente
+⚠️ LIMITI DELL'ANALISI - variabili che influenzano il confronto (posa, luce, pump)
+🎯 CONSIGLIO CHIRURGICO - 1 cosa concreta da fare per migliorare ulteriormente
+Sii onesto, diretto e specifico. Non essere vago.`
+        : `Sei un coach fitness esperto. Analizza due foto corporee confrontandole per valutare i progressi muscolari. Rispondi SEMPRE in italiano. Struttura la risposta con queste sezioni usando emoji come intestazioni:
+💪 MASSA MUSCOLARE - variazioni di volume per ogni gruppo muscolare visibile
+🔥 DEFINIZIONE - cambiamenti nel body fat e nella separazione muscolare
+📈 PROGRESSI NETTI - cosa è migliorato oggettivamente
+⚠️ LIMITI DELL'ANALISI - variabili che influenzano il confronto
+Sii onesto, diretto e specifico. Non essere vago.`;
+
+      const userContent = [];
+
+      userContent.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: photo1.b64 } });
+      userContent.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: photo2.b64 } });
+
+      let userText = "La prima immagine è la FOTO PRECEDENTE";
+      if (photo1Date) userText += ` (${photo1Date})`;
+      userText += ". La seconda immagine è la FOTO RECENTE";
+      if (photo2Date) userText += ` (${photo2Date})`;
+      userText += ". Confronta le due foto e dammi un'analisi dettagliata dei progressi muscolari.";
+
+      if (analysisMode === "contextual" && context.trim()) {
+        userText += `\n\nCONTESTO FORNITO DALL'UTENTE:\n${context}`;
+      }
+
+      userContent.push({ type: "text", text: userText });
+
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-6",
+          max_tokens: 1000,
+          system: systemPrompt,
+          messages: [{ role: "user", content: userContent }],
+        }),
+      });
+
+      const data = await response.json();
+      const text = data.content?.find(b => b.type === "text")?.text || "";
+      if (!text) throw new Error("Nessuna risposta dall'AI");
+
+      const newEntry = {
+        id: Date.now(),
+        date: new Date().toLocaleDateString("it-IT", { day:"2-digit", month:"short", year:"numeric" }),
+        photo1Date, photo2Date,
+        mode: analysisMode,
+        context: context.trim(),
+        analysis: text,
+      };
+      const updated = [newEntry, ...photoHistory];
+      setPhotoHistory(updated);
+      sv(SK+"_photos", updated);
+      setResult(text);
+    } catch (e) {
+      setError("Errore durante l'analisi: " + e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formatAnalysis = (text) => {
+    return text.split('\n').map((line, i) => {
+      if (!line.trim()) return <div key={i} style={{height:8}}/>;
+      const isHeader = line.match(/^[💪🔥📈⚠️🎯]/u);
+      return (
+        <div key={i} style={{
+          fontSize: isHeader ? "0.82rem" : "0.78rem",
+          fontWeight: isHeader ? 800 : 400,
+          color: isHeader ? color : "#c8c8d8",
+          marginBottom: isHeader ? 4 : 2,
+          marginTop: isHeader ? 12 : 0,
+          lineHeight: 1.5,
+          letterSpacing: isHeader ? "0.5px" : 0,
+        }}>{line}</div>
+      );
+    });
+  };
+
+  return (
+    <div style={{animation:"fadeUp .25s ease"}}>
+      <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:20,flexWrap:"wrap"}}>
+        <span style={{fontWeight:800,fontSize:"1.4rem",letterSpacing:1}}>Progress Foto</span>
+        <span style={{fontSize:"0.62rem",letterSpacing:"1.5px",textTransform:"uppercase",padding:"3px 9px",borderRadius:4,fontWeight:700,background:color+"18",color,border:`1px solid ${color}50`}}>AI Analysis</span>
+      </div>
+
+      {/* MODE SELECTOR */}
+      <div style={{display:"flex",gap:8,marginBottom:16}}>
+        {[{id:"generic",label:"⚡ Generica",desc:"Solo le foto"},{id:"contextual",label:"🧠 Contestuale",desc:"Con contesto"}].map(m=>(
+          <button key={m.id} onClick={()=>setAnalysisMode(m.id)} style={{flex:1,padding:"10px 12px",borderRadius:10,border:`1.5px solid ${analysisMode===m.id?color:"#2a2a33"}`,background:analysisMode===m.id?color+"18":"#16161a",color:analysisMode===m.id?color:"#555",cursor:"pointer",transition:"all .2s",textAlign:"left"}}>
+            <div style={{fontWeight:700,fontSize:"0.78rem"}}>{m.label}</div>
+            <div style={{fontSize:"0.62rem",opacity:.6,marginTop:2}}>{m.desc}</div>
+          </button>
+        ))}
+      </div>
+
+      {/* PHOTO UPLOAD AREA - input sovrapposto visibile per iOS Safari */}
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:16}}>
+        {[
+          {label:"📷 Foto PRECEDENTE", photo:photo1, setter:setPhoto1, dateVal:photo1Date, dateSetter:setPhoto1Date},
+          {label:"📷 Foto RECENTE",    photo:photo2, setter:setPhoto2, dateVal:photo2Date, dateSetter:setPhoto2Date},
+        ].map((item,idx)=>(
+          <div key={idx} style={{background:"#16161a",border:`1px dashed ${item.photo?color+"60":"#2a2a33"}`,borderRadius:12,overflow:"hidden",transition:"border-color .2s"}}>
+            {item.photo ? (
+              <div style={{position:"relative"}}>
+                <img src={item.photo.url} alt="" style={{width:"100%",height:160,objectFit:"cover",display:"block"}}/>
+                <button onClick={()=>item.setter(null)} style={{position:"absolute",top:6,right:6,background:"rgba(0,0,0,0.7)",border:"none",borderRadius:6,color:"#fff",fontSize:"0.65rem",padding:"3px 7px",cursor:"pointer",zIndex:2}}>✕ rimuovi</button>
+              </div>
+            ) : (
+              <div style={{padding:"12px 10px 4px",display:"flex",flexDirection:"column",alignItems:"center",gap:6}}>
+                <div style={{fontSize:"1.8rem",opacity:.3}}>📸</div>
+                <div style={{fontSize:"0.65rem",color:"#555",textAlign:"center"}}>{item.label}</div>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={e=>handleFile(e,item.setter)}
+                  style={{width:"100%",fontSize:"0.7rem",color:"#888",background:"#111116",border:"1px solid #2a2a33",borderRadius:6,padding:"6px 8px",cursor:"pointer"}}
+                />
+              </div>
+            )}
+            <div style={{padding:"8px 10px"}}>
+              <div style={{fontSize:"0.55rem",color:"#444",letterSpacing:"1px",textTransform:"uppercase",marginBottom:4}}>{idx===0?"Data foto precedente":"Data foto recente"}</div>
+              <input type="date" value={item.dateVal} onChange={e=>item.dateSetter(e.target.value)} style={{background:"#111116",border:"1px solid #2a2a33",borderRadius:6,color:"#e8e8ec",fontSize:"0.75rem",padding:"5px 8px",width:"100%",outline:"none"}}/>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* CONTEXT (only if contextual mode) */}
+      {analysisMode === "contextual" && (
+        <div style={{background:"#16161a",border:"1px solid #2a2a33",borderRadius:10,padding:"12px 14px",marginBottom:16}}>
+          <div style={{fontSize:"0.6rem",color:"#555",letterSpacing:"1px",textTransform:"uppercase",marginBottom:8}}>Contesto opzionale — obiettivo, programma, fase (bulk/cut), ecc.</div>
+          <textarea
+            value={context}
+            onChange={e=>setContext(e.target.value)}
+            placeholder="Es: Sto seguendo un programma Push/Pull/Legs, sono in fase di bulk con surplus calorico, il mio punto debole è il petto..."
+            rows={3}
+            style={{width:"100%",background:"#111116",border:"1px solid #2a2a33",borderRadius:6,color:"#e8e8ec",fontSize:"0.76rem",padding:"8px 10px",outline:"none",resize:"vertical",fontFamily:"system-ui,sans-serif",lineHeight:1.5}}
+          />
+        </div>
+      )}
+
+      {/* ANALYZE BUTTON */}
+      <button
+        onClick={analyze}
+        disabled={!photo1||!photo2||loading}
+        style={{width:"100%",padding:"14px",borderRadius:10,border:"none",background:(!photo1||!photo2||loading)?`${color}30`:color,color:(!photo1||!photo2||loading)?"#555":"#0d0d0f",fontWeight:800,fontSize:"0.88rem",letterSpacing:1,cursor:(!photo1||!photo2||loading)?"not-allowed":"pointer",transition:"all .2s",marginBottom:20}}
+      >
+        {loading ? "⏳ Analisi in corso..." : !photo1||!photo2 ? "Carica entrambe le foto" : `🔍 Analizza ${analysisMode==="contextual"?"con contesto":"le foto"}`}
+      </button>
+
+      {converting && (
+        <div style={{background:"#f1c83515",border:"1px solid #f1c83540",borderRadius:10,padding:"10px 14px",marginBottom:16,fontSize:"0.76rem",color:"#f1c835",display:"flex",alignItems:"center",gap:8}}>
+          <span style={{animation:"blink 1s infinite"}}>⏳</span> Conversione foto in corso...
+        </div>
+      )}
+
+      {error && (
+        <div style={{background:"#f1356015",border:"1px solid #f1356040",borderRadius:10,padding:"12px 14px",marginBottom:16,fontSize:"0.76rem",color:"#f13560"}}>{error}</div>
+      )}
+
+      {/* RESULT */}
+      {result && (
+        <div style={{background:"#16161a",border:`1px solid ${color}30`,borderRadius:12,padding:"16px 16px",marginBottom:24,animation:"fadeUp .3s ease"}}>
+          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:14,paddingBottom:10,borderBottom:`1px solid ${color}20`}}>
+            <span style={{fontSize:"0.6rem",color,letterSpacing:"2px",textTransform:"uppercase",fontWeight:700}}>Analisi AI · {analysisMode==="contextual"?"Contestuale":"Generica"}</span>
+            {photo1Date&&photo2Date&&<span style={{fontSize:"0.6rem",color:"#444",marginLeft:"auto"}}>{photo1Date} → {photo2Date}</span>}
+          </div>
+          <div>{formatAnalysis(result)}</div>
+        </div>
+      )}
+
+      {/* HISTORY */}
+      {photoHistory.length > 0 && (
+        <div>
+          <div style={{fontSize:"0.65rem",color:"#555",letterSpacing:"1px",textTransform:"uppercase",marginBottom:12}}>Storico analisi · {photoHistory.length}</div>
+          <div style={{display:"flex",flexDirection:"column",gap:8}}>
+            {photoHistory.map(entry=>(
+              <div key={entry.id} style={{background:"#1a1a20",border:`1px solid ${color}20`,borderRadius:10,overflow:"hidden"}}>
+                <div style={{background:color+"10",padding:"8px 12px",display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:6}}>
+                  <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+                    <span style={{fontSize:"0.7rem",color,fontWeight:700}}>📸 {entry.date}</span>
+                    {entry.photo1Date&&entry.photo2Date&&<span style={{fontSize:"0.65rem",color:"#555"}}>{entry.photo1Date} → {entry.photo2Date}</span>}
+                    <span style={{fontSize:"0.58rem",background:color+"20",color,padding:"2px 6px",borderRadius:4,fontWeight:700}}>{entry.mode==="contextual"?"🧠 Contestuale":"⚡ Generica"}</span>
+                  </div>
+                  <button onClick={()=>{const u=photoHistory.filter(e=>e.id!==entry.id);setPhotoHistory(u);sv(SK+"_photos",u);}} style={{background:"transparent",border:"1px solid #333",borderRadius:5,color:"#444",fontSize:"0.6rem",padding:"2px 7px",cursor:"pointer"}}>🗑</button>
+                </div>
+                <details style={{padding:"10px 12px"}}>
+                  <summary style={{fontSize:"0.72rem",color:"#666",cursor:"pointer",listStyle:"none",display:"flex",alignItems:"center",gap:6}}>
+                    <span style={{color,fontSize:"0.65rem"}}>▶</span> Mostra analisi
+                  </summary>
+                  <div style={{marginTop:10}}>{formatAnalysis(entry.analysis)}</div>
+                  {entry.context&&<div style={{marginTop:10,padding:"8px 10px",background:"#111116",borderRadius:6,fontSize:"0.68rem",color:"#555",borderLeft:`2px solid ${color}40`}}><strong style={{color:"#666"}}>Contesto:</strong> {entry.context}</div>}
+                </details>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function App() {
+  const [tab, setTab]         = useState("push");
+  const [sel, setSel]         = useState(() => ld(SK+"_sel", DEFAULT_SEL));
+  const [weights, setWeights] = useState(() => ld(SK+"_w", {}));
+  const [history, setHistory] = useState(() => ld(SK+"_h", []));
+  const [editMode, setEditMode] = useState({push:false,pull:false,legs:false});
+  const [saved, setSaved]     = useState(false);
+  const timer = useTimer();
+  const accent = DAYS.find(d=>d.id===tab)?.color ?? "#c8f135";
+
+  function setW(id,field,val){ const u={...weights,[id]:{...weights[id],[field]:val}}; setWeights(u); sv(SK+"_w",u); setSaved(true); setTimeout(()=>setSaved(false),1200); }
+  function getW(id,field,def){ return weights[id]?.[field] ?? def ?? ""; }
+  function toggleEx(day,exId){ const cur=sel[day]||[]; const next=cur.includes(exId)?cur.filter(x=>x!==exId):[...cur,exId]; const u={...sel,[day]:next}; setSel(u); sv(SK+"_sel",u); }
+
+  function endSession() {
+    if(!timer.running) return;
+    const t=timer.stop();
+    const dayData=DAYS.find(d=>d.id===tab);
+    if(!dayData||tab==="hist"||tab==="photos") return;
+    const exercises=(sel[tab]||[]).map(id=>{ const ex=(POOL[tab]||[]).find(e=>e.id===id); if(!ex) return null; return {name:ex.name,kg:getW(id,"kg",ex.defaultKg),date:getW(id,"date","")}; }).filter(Boolean);
+    const session={id:Date.now(),day:dayData.label,color:dayData.color,date:new Date().toLocaleDateString("it-IT",{weekday:"short",day:"2-digit",month:"short",year:"numeric"}),...t,exercises};
+    const u=[session,...history]; setHistory(u); sv(SK+"_h",u);
+    alert("Sessione salvata!");
+  }
+
+  return (
+    <div style={{background:"#0d0d0f",minHeight:"100vh",color:"#e8e8ec",fontFamily:"system-ui,sans-serif",paddingBottom:80}}>
+      <style>{`*{box-sizing:border-box;margin:0;padding:0}input[type=text],input[type=date]{background:#111116;border:1px solid #2a2a33;border-radius:6px;color:#e8e8ec;font-size:0.78rem;padding:5px 8px;outline:none;width:100%;transition:border-color .2s}input:focus{border-color:#555}input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.5);cursor:pointer}select{background:#16161a;border:1px solid #2a2a33;border-radius:6px;color:#e8e8ec;font-size:0.75rem;padding:4px 6px;outline:none;cursor:pointer}details summary::-webkit-details-marker{display:none}@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}`}</style>
+
+      {/* HEADER */}
+      <div style={{background:"#16161a",borderBottom:`2px solid ${accent}`,padding:"16px 14px 0",position:"sticky",top:0,zIndex:100,transition:"border-color .3s"}}>
+        <div style={{maxWidth:920,margin:"0 auto",display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:8,marginBottom:10}}>
+          <div>
+            <div style={{fontSize:"0.6rem",color:"#555",letterSpacing:"2px",textTransform:"uppercase",marginBottom:2}}>Pietro · Scheda</div>
+            <div style={{fontSize:"clamp(1.3rem,4vw,1.9rem)",fontWeight:800,color:accent,letterSpacing:2,lineHeight:1,transition:"color .3s"}}>LOG & CARICHI</div>
+          </div>
+          <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+            {saved && <span style={{fontSize:"0.68rem",color:"#35f1c8",background:"#35f1c815",border:"1px solid #35f1c840",borderRadius:6,padding:"3px 9px"}}>✓ salvato</span>}
+            {tab!=="hist"&&tab!=="photos" && (
+              <div style={{display:"flex",alignItems:"center",gap:7,background:"#1a1a20",border:`1.5px solid ${timer.running?"#c8f135":"#2a2a33"}`,borderRadius:10,padding:"6px 11px",transition:"border-color .3s"}}>
+                <span style={{fontWeight:800,fontSize:"1.2rem",letterSpacing:3,color:timer.running?"#c8f135":"#555",fontVariantNumeric:"tabular-nums",animation:timer.running?"blink 1.8s infinite":"none"}}>{timer.display}</span>
+                {!timer.running
+                  ? <button onClick={timer.start} style={{background:"#c8f135",border:"none",borderRadius:6,color:"#0d0d0f",fontWeight:800,fontSize:"0.7rem",padding:"4px 11px",cursor:"pointer"}}>▶ START</button>
+                  : <button onClick={endSession} style={{background:"#f13560",border:"none",borderRadius:6,color:"#fff",fontWeight:800,fontSize:"0.7rem",padding:"4px 11px",cursor:"pointer"}}>■ FINE</button>
+                }
+                {!timer.running && timer.display!=="00:00" && <button onClick={timer.reset} style={{background:"transparent",border:"1px solid #2a2a33",borderRadius:6,color:"#555",fontSize:"0.7rem",padding:"3px 8px",cursor:"pointer"}}>↺</button>}
+              </div>
+            )}
+          </div>
+        </div>
+        <div style={{maxWidth:920,margin:"0 auto",display:"flex",gap:6,flexWrap:"wrap",paddingBottom:12}}>
+          {DAYS.map(d=>(
+            <button key={d.id} onClick={()=>setTab(d.id)} style={{padding:"5px 13px",borderRadius:20,border:`1px solid ${tab===d.id?d.color:"#2a2a33"}`,background:tab===d.id?d.color:"transparent",color:tab===d.id?"#0d0d0f":"#666",fontSize:"0.72rem",fontWeight:700,letterSpacing:".8px",textTransform:"uppercase",cursor:"pointer",transition:"all .2s"}}>{d.label}</button>
+          ))}
+        </div>
+      </div>
+
+      <div style={{maxWidth:920,margin:"0 auto",padding:"18px 14px 0"}}>
+        {tab==="hist"
+          ? <HistoryView history={history} onDelete={id=>{const u=history.filter(s=>s.id!==id);setHistory(u);sv(SK+"_h",u);}} />
+          : tab==="photos"
+            ? <PhotoProgressView color={accent} />
+            : <DayView day={DAYS.find(d=>d.id===tab)} pool={POOL[tab]||[]} selected={sel[tab]||[]} onToggle={id=>toggleEx(tab,id)} editMode={editMode[tab]} onToggleEdit={()=>setEditMode(p=>({...p,[tab]:!p[tab]}))} getW={getW} setW={setW} color={accent} />
+        }
+      </div>
+    </div>
+  );
+}
+
+function DayView({day,pool,selected,onToggle,editMode,onToggleEdit,getW,setW,color}) {
+  const active=pool.filter(e=>selected.includes(e.id));
+  return (
+    <div style={{animation:"fadeUp .25s ease"}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:16,flexWrap:"wrap",gap:8}}>
+        <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+          <span style={{fontWeight:800,fontSize:"1.4rem",letterSpacing:1}}>{day.label}</span>
+          <span style={{fontSize:"0.62rem",letterSpacing:"1.5px",textTransform:"uppercase",padding:"3px 9px",borderRadius:4,fontWeight:700,background:color+"18",color,border:`1px solid ${color}50`}}>{day.badge}</span>
+          <span style={{fontSize:"0.68rem",color:"#555"}}>{active.length} esercizi</span>
+        </div>
+        <button onClick={onToggleEdit} style={{padding:"5px 13px",borderRadius:8,border:`1px solid ${editMode?color:"#2a2a33"}`,background:editMode?color+"22":"transparent",color:editMode?color:"#666",fontSize:"0.72rem",fontWeight:700,cursor:"pointer",transition:"all .2s"}}>
+          {editMode?"✓ Chiudi":"✏️ Modifica"}
+        </button>
+      </div>
+
+      {editMode && (
+        <div style={{background:"#16161a",border:"1px solid #2a2a33",borderRadius:10,padding:"12px 14px",marginBottom:18,maxHeight:360,overflowY:"auto"}}>
+          <div style={{fontSize:"0.65rem",color:"#555",letterSpacing:"1px",textTransform:"uppercase",marginBottom:10}}>Seleziona esercizi · {pool.length} disponibili</div>
+          <div style={{display:"flex",flexDirection:"column",gap:4}}>
+            {pool.map(ex=>{
+              const on=selected.includes(ex.id);
+              return (
+                <div key={ex.id} onClick={()=>onToggle(ex.id)} style={{display:"flex",alignItems:"center",gap:10,padding:"6px 10px",borderRadius:7,background:on?color+"12":"transparent",border:`1px solid ${on?color+"40":"#222"}`,cursor:"pointer",transition:"all .15s"}}>
+                  <div style={{width:15,height:15,borderRadius:4,border:`2px solid ${on?color:"#333"}`,background:on?color:"transparent",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",transition:"all .15s"}}>
+                    {on&&<span style={{fontSize:"0.55rem",color:"#0d0d0f",fontWeight:900}}>✓</span>}
+                  </div>
+                  <span style={{fontSize:"0.8rem",color:on?"#e8e8ec":"#777"}}>{ex.name}</span>
+                  <span style={{fontSize:"0.62rem",color:"#3a3a4a",marginLeft:"auto",whiteSpace:"nowrap"}}>{ex.meta}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(250px,1fr))",gap:12}}>
+        {active.map(ex=><ExCard key={ex.id} ex={ex} color={color} getW={getW} setW={setW}/>)}
+      </div>
+      {active.length===0 && (
+        <div style={{background:"#16161a",border:"1px dashed #2a2a33",borderRadius:10,padding:40,textAlign:"center",color:"#444"}}>
+          <div style={{fontSize:"2rem",marginBottom:8}}>🏋️</div>
+          <p style={{fontSize:"0.84rem"}}>Nessun esercizio selezionato.<br/>Premi "✏️ Modifica" per aggiungerne.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const REST_OPTIONS=[{l:"30s",v:30},{l:"45s",v:45},{l:"60s",v:60},{l:"90s",v:90},{l:"2m",v:120},{l:"3m",v:180}];
+
+function RestOverlay({restMs,onDone,color}) {
+  const [rem,setRem]=useState(()=>Math.max(0,Math.ceil((restMs-Date.now())/1000)));
+  const total=useRef(rem);
+  useEffect(()=>{
+    if(rem<=0){onDone();return;}
+    const id=setTimeout(()=>setRem(Math.max(0,Math.ceil((restMs-Date.now())/1000))),200);
+    return()=>clearTimeout(id);
+  },[rem,restMs,onDone]);
+  const pct=rem/total.current;
+  const r=44,circ=2*Math.PI*r;
+  return (
+    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.88)",zIndex:1000,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:20}}>
+      <div style={{fontSize:"0.72rem",color:"#888",letterSpacing:"3px",textTransform:"uppercase"}}>Recupero in corso</div>
+      <div style={{position:"relative",width:120,height:120,display:"flex",alignItems:"center",justifyContent:"center"}}>
+        <svg width="120" height="120" style={{position:"absolute",top:0,left:0,transform:"rotate(-90deg)"}}>
+          <circle cx="60" cy="60" r={r} fill="none" stroke="#222" strokeWidth="6"/>
+          <circle cx="60" cy="60" r={r} fill="none" stroke={color} strokeWidth="6" strokeDasharray={circ} strokeDashoffset={circ*(1-pct)} strokeLinecap="round" style={{transition:"stroke-dashoffset .2s linear"}}/>
+        </svg>
+        <div style={{fontWeight:900,fontSize:"2.8rem",color,lineHeight:1,fontVariantNumeric:"tabular-nums"}}>{rem}</div>
+      </div>
+      <div style={{fontSize:"0.78rem",color:"#666"}}>secondi al prossimo set</div>
+      <button onClick={onDone} style={{marginTop:8,padding:"8px 24px",borderRadius:8,border:`1px solid ${color}`,background:"transparent",color,fontWeight:700,fontSize:"0.8rem",cursor:"pointer"}}>Salta recupero ▶</button>
+    </div>
+  );
+}
+
+function ExCard({ex,color,getW,setW}) {
+  const [imgOk,setImgOk]=useState(true);
+  const [sets,setSets]=useState([]);
+  const [setStart,setSetStart]=useState(null);
+  const [restUntil,setRestUntil]=useState(null);
+  const [restSec,setRestSec]=useState(60);
+  const [showRest,setShowRest]=useState(false);
+  const [tick,setTick]=useState(0);
+  const kg=getW(ex.id,"kg",ex.defaultKg);
+  const date=getW(ex.id,"date","");
+
+  useEffect(()=>{if(!setStart)return;const id=setInterval(()=>setTick(t=>t+1),1000);return()=>clearInterval(id);},[setStart]);
+  const elapsedNow=setStart?Math.floor((Date.now()-setStart)/1000):0;
+  const fmtSec=(s)=>{const m=Math.floor(s/60),sec=s%60;return m>0?`${m}m${String(sec).padStart(2,'0')}s`:`${sec}s`;};
+
+  function endSet() {
+    if(!setStart)return;
+    const elapsed=Math.floor((Date.now()-setStart)/1000);
+    setSets(p=>[...p,{n:p.length+1,elapsed,ts:new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}]);
+    setSetStart(null);setTick(0);
+    setRestUntil(Date.now()+restSec*1000);setShowRest(true);
+  }
+
+  return (
+    <>
+      {showRest&&restUntil&&<RestOverlay restMs={restUntil} color={color} onDone={()=>setShowRest(false)}/>}
+      <div style={{background:"#1a1a20",border:`1px solid ${setStart?"#c8f13550":"#242430"}`,borderRadius:12,overflow:"hidden",display:"flex",flexDirection:"column",transition:"border-color .2s"}}>
+        {imgOk
+          ? <img src={ex.img} alt={ex.name} onError={()=>setImgOk(false)} style={{width:"100%",height:120,objectFit:"cover",background:"#111"}}/>
+          : <div style={{width:"100%",height:70,background:"#111",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"1.8rem"}}>🏋️</div>
+        }
+        <div style={{padding:"10px 12px",flex:1,display:"flex",flexDirection:"column",gap:6}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:8}}>
+            <div style={{fontSize:"0.81rem",fontWeight:700,lineHeight:1.3}}>{ex.name}</div>
+            <div style={{fontWeight:800,fontSize:"1.3rem",color,lineHeight:1,whiteSpace:"nowrap",flexShrink:0}}>{kg||"—"}</div>
+          </div>
+          <div style={{fontSize:"0.65rem",color:"#555"}}>{ex.meta}</div>
+
+          <div style={{display:"flex",gap:7}}>
+            <div style={{flex:1}}>
+              <div style={{fontSize:"0.55rem",color:"#444",letterSpacing:"1px",textTransform:"uppercase",marginBottom:2}}>Carico kg</div>
+              <input type="text" value={kg} placeholder="es. 50" onChange={e=>setW(ex.id,"kg",e.target.value)} style={{borderColor:kg!==ex.defaultKg?color+"60":undefined}}/>
+            </div>
+            <div style={{flex:1}}>
+              <div style={{fontSize:"0.55rem",color:"#444",letterSpacing:"1px",textTransform:"uppercase",marginBottom:2}}>Data</div>
+              <input type="date" value={date} onChange={e=>setW(ex.id,"date",e.target.value)}/>
+            </div>
+          </div>
+
+          <div style={{display:"flex",alignItems:"center",gap:5,flexWrap:"wrap"}}>
+            <span style={{fontSize:"0.57rem",color:"#444",letterSpacing:"1px",textTransform:"uppercase"}}>Recupero:</span>
+            {REST_OPTIONS.map(o=>(
+              <button key={o.v} onClick={()=>setRestSec(o.v)} style={{padding:"2px 7px",borderRadius:5,border:`1px solid ${restSec===o.v?color:"#2a2a33"}`,background:restSec===o.v?color+"20":"transparent",color:restSec===o.v?color:"#555",fontSize:"0.63rem",fontWeight:600,cursor:"pointer",transition:"all .15s"}}>{o.l}</button>
+            ))}
+          </div>
+
+          <div style={{background:"#111116",borderRadius:8,padding:"8px 10px",display:"flex",flexDirection:"column",gap:5}}>
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+              <span style={{fontSize:"0.58rem",color:"#555",letterSpacing:"1px",textTransform:"uppercase"}}>Serie · {sets.length} completate</span>
+              {sets.length>0&&<button onClick={()=>{setSets([]);setSetStart(null);setTick(0);}} style={{fontSize:"0.58rem",color:"#444",background:"transparent",border:"none",cursor:"pointer"}}>↺ reset</button>}
+            </div>
+            {sets.map(s=>(
+              <div key={s.n} style={{display:"flex",alignItems:"center",gap:6}}>
+                <span style={{width:17,height:17,borderRadius:"50%",background:color,color:"#0d0d0f",fontSize:"0.58rem",fontWeight:900,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>{s.n}</span>
+                <span style={{fontSize:"0.71rem",color:"#aaa"}}>durata <strong style={{color}}>{fmtSec(s.elapsed)}</strong></span>
+                <span style={{fontSize:"0.6rem",color:"#444",marginLeft:"auto"}}>⏱{s.ts}</span>
+              </div>
+            ))}
+            {setStart&&(
+              <div style={{display:"flex",alignItems:"center",gap:6}}>
+                <span style={{width:17,height:17,borderRadius:"50%",background:"transparent",border:`2px solid ${color}`,color,fontSize:"0.58rem",fontWeight:900,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,animation:"blink 1s infinite"}}>{sets.length+1}</span>
+                <span style={{fontSize:"0.71rem",color}}>in corso <strong>{fmtSec(elapsedNow)}</strong></span>
+              </div>
+            )}
+            <div style={{display:"flex",gap:6,marginTop:2}}>
+              {!setStart
+                ? <button onClick={()=>setSetStart(Date.now())} style={{flex:1,padding:"7px",borderRadius:7,border:`1px solid ${color}40`,background:color+"15",color,fontWeight:700,fontSize:"0.74rem",cursor:"pointer",transition:"all .2s"}}>▶ Inizia serie {sets.length+1}</button>
+                : <button onClick={endSet} style={{flex:1,padding:"7px",borderRadius:7,border:"1px solid #f1356040",background:"#f1356020",color:"#f13560",fontWeight:700,fontSize:"0.74rem",cursor:"pointer"}}>■ Fine serie · {fmtSec(elapsedNow)}</button>
+              }
+            </div>
+          </div>
+
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+            <span style={{fontSize:"0.6rem",color:"#444"}}>{date?"📅 "+new Date(date).toLocaleDateString("it-IT",{day:"2-digit",month:"short"}):"—"}</span>
+            <a href={ex.yt} target="_blank" rel="noopener noreferrer" style={{display:"inline-flex",alignItems:"center",gap:4,padding:"3px 9px",borderRadius:6,background:"#111",border:"1px solid #2a2a33",color:"#aaa",fontSize:"0.68rem",textDecoration:"none",transition:"all .2s"}}
+              onMouseEnter={e=>{e.currentTarget.style.color="#f44";e.currentTarget.style.borderColor="#f4444460";}}
+              onMouseLeave={e=>{e.currentTarget.style.color="#aaa";e.currentTarget.style.borderColor="#2a2a33";}}>▶ Video</a>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function HistoryView({history,onDelete}) {
+  if(!history.length) return (
+    <div style={{background:"#16161a",border:"1px dashed #2a2a33",borderRadius:12,padding:48,textAlign:"center",color:"#444"}}>
+      <div style={{fontSize:"2.5rem",marginBottom:10}}>📋</div>
+      <p style={{fontSize:"0.86rem"}}>Nessuna sessione registrata.<br/>Avvia il timer e premi "■ FINE" al termine.</p>
+    </div>
+  );
+  return (
+    <div style={{animation:"fadeUp .25s ease"}}>
+      <div style={{fontWeight:800,fontSize:"1.4rem",letterSpacing:1,marginBottom:16}}>Storico Sessioni</div>
+      <div style={{display:"flex",flexDirection:"column",gap:12}}>
+        {history.map(s=>(
+          <div key={s.id} style={{background:"#1a1a20",border:`1px solid ${s.color}30`,borderRadius:12,overflow:"hidden"}}>
+            <div style={{background:s.color+"14",padding:"10px 14px",display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:8,borderBottom:`1px solid ${s.color}20`}}>
+              <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+                <span style={{fontWeight:800,fontSize:"1rem",letterSpacing:1,color:s.color}}>{s.day}</span>
+                <span style={{fontSize:"0.7rem",color:"#777"}}>📅 {s.date}</span>
+                <span style={{fontSize:"0.7rem",color:"#777"}}>⏱ {s.startTs} → {s.endTs}</span>
+                <span style={{fontSize:"0.7rem",background:s.color+"25",color:s.color,padding:"2px 8px",borderRadius:4,fontWeight:700}}>⏳ {s.duration}</span>
+              </div>
+              <button onClick={()=>onDelete(s.id)} style={{background:"transparent",border:"1px solid #333",borderRadius:6,color:"#555",fontSize:"0.66rem",padding:"3px 9px",cursor:"pointer"}}
+                onMouseEnter={e=>{e.target.style.borderColor="#f13560";e.target.style.color="#f13560";}}
+                onMouseLeave={e=>{e.target.style.borderColor="#333";e.target.style.color="#555";}}>🗑 elimina</button>
+            </div>
+            <div style={{padding:"10px 14px",display:"flex",flexDirection:"column",gap:4}}>
+              {s.exercises.map((ex,i)=>(
+                <div key={i} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"5px 8px",borderRadius:6,background:"#111116"}}>
+                  <span style={{fontSize:"0.78rem",color:"#ccc"}}>{ex.name}</span>
+                  <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                    <span style={{fontWeight:800,fontSize:"0.95rem",color:s.color}}>{ex.kg||"—"} kg</span>
+                    {ex.date&&<span style={{fontSize:"0.62rem",color:"#444"}}>{new Date(ex.date).toLocaleDateString("it-IT",{day:"2-digit",month:"short"})}</span>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
